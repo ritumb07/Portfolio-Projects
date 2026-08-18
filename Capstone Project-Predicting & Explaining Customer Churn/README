@@ -27,7 +27,7 @@ This project builds an end-to-end, production-style pipeline that:
 ## 2. Repository Structure
 
 ```
-capstone/
+Capstone Project-Predicting & Explaining Customer Churn/
 ├── README.md                      <- you are here
 ├── requirements.txt                <- Python dependencies
 ├── data/
