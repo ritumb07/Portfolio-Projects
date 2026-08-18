@@ -34,13 +34,13 @@ Capstone Project-Predicting & Explaining Customer Churn/
 │   └── telco_customer_churn.csv    <- input dataset
 ├── notebook/
 │   └── Capstone_Project.ipynb      <- the full, executed pipeline (primary deliverable)
+│   └──Capstone_Final_Report.docx      <- written report: problem, approach, findings, recommendations
 ├── scripts/
 │   └── generate_data.py            <- reproducible synthetic-data generator (see note below)
 ├── report_assets/                  <- chart images used in the written report
-├── Capstone_Final_Report.docx      <- written report: problem, approach, findings, recommendations
 ├── Model_Metrics.txt               <- final model spec, hyperparameters, and performance numbers
-└── outputs/                        <- (optional) any additional exported artifacts
-```
+
+
 
 ## 3. Data
 
