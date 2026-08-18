@@ -1,1 +1,380 @@
+# Machine-learning-based Retail Demand Forecasting
 
+## Forecasting Daily Retail Sales Using Machine Learning
+
+### Project Overview
+
+Retailers need accurate demand forecasts to make better inventory, staffing, and promotion decisions. A common planning approach is to assume that today's demand will be similar to the same weekday last week.
+
+This project evaluates whether machine learning can improve on that simple **"same weekday last week" (lag-7)** forecasting approach.
+
+The project develops and compares three regression models using historical sales, calendar, weather, promotion, stockout, store, category, and recent-sales-history features.
+
+The final model — a tuned **Random Forest Regressor** — achieved:
+
+| Metric                              |   Random Forest |
+| ----------------------------------- | --------------: |
+| Test RMSE                           | **25.29 units** |
+| Test MAE                            | **17.05 units** |
+| Test R²                             |       **0.967** |
+| RMSE improvement vs. naive baseline |        **~63%** |
+
+The model was evaluated on a chronologically held-out 90-day test period that was never used during training or hyperparameter tuning.
+
+---
+
+## Business Problem
+
+Retail demand forecasting affects several important business decisions:
+
+* **Inventory Planning:** Reduce overstocking, waste, and stockouts.
+* **Labor Planning:** Anticipate demand peaks and improve staffing decisions.
+* **Promotion Planning:** Estimate expected demand during promotional periods.
+* **Category Planning:** Identify demand patterns for weather-sensitive products.
+
+### Business Question
+
+> Can we forecast daily sales per store and product category more accurately than a naive "same as last week" approach, and which factors contribute most to forecast accuracy?
+
+---
+
+## Dataset
+
+The project uses daily retail sales data covering:
+
+* **3 stores**
+* **6 product categories**
+* **January 2019 – December 2023**
+* **30,744 training observations**
+* **1,620 held-out test observations**
+* **44 predictive features**
+
+The response variable is:
+
+**`sales` — daily units sold**
+
+Features include:
+
+* Calendar variables
+* Weather variables
+* Promotion indicators
+* Stockout indicators
+* Store and product category information
+* Previous sales values
+* 7-day rolling sales averages
+* 28-day rolling sales averages
+
+The final 90 days, **October 3 – December 31, 2023**, were reserved as the test period.
+
+> **Important:** The current analysis uses structured synthetic data. The modeling pipeline should be revalidated against actual point-of-sale data before being considered for production deployment.
+
+---
+
+## Brief overview of Project Approach
+
+### 1. Exploratory Data Analysis
+
+The analysis examines:
+
+* Sales trends over time
+* Store and category behavior
+* Seasonality
+* Weather relationships
+* Promotion effects
+* Stockouts
+* Lag and rolling-sales relationships
+* Potential nonlinear relationships
+
+### 2. Feature Engineering
+
+The modeling dataset contains 44 features representing:
+
+* Calendar effects
+* Weather conditions
+* Promotions
+* Stockouts
+* Store/category attributes
+* Recent sales history
+
+Particularly important features include:
+
+* `sales_lag_7`
+* `sales_roll_7`
+* `sales_roll_28`
+* `on_promo`
+* `stockout_flag`
+* `is_weekend`
+* `week_of_year`
+
+### 3. Time-Series Validation
+
+Because the problem involves forecasting future demand, random train/test splitting was avoided.
+
+The project uses:
+
+1. A chronological train/test split
+2. A final 90-day held-out test period
+3. **3-fold TimeSeriesSplit** during hyperparameter tuning
+
+This prevents future observations from leaking into training or validation.
+
+The naive benchmark predicts today's demand using the same weekday from the previous week (`sales_lag_7`).
+
+---
+
+## Models Evaluated
+
+Three model families were evaluated:
+
+### Ridge Regression
+
+A regularized linear model used as an interpretable baseline.
+
+### Random Forest Regressor
+
+An ensemble of decision trees capable of capturing nonlinear relationships and interactions among features.
+
+### Gradient Boosted Trees
+
+A boosting-based ensemble designed to capture nonlinear patterns in the engineered feature set.
+
+All models were tuned using time-series-aware cross-validation.
+
+---
+
+## Model Performance
+
+| Model                     | Test RMSE |   Test R² |
+| ------------------------- | --------: | --------: |
+| **Random Forest (tuned)** | **25.29** | **0.967** |
+| Gradient Boosting (tuned) |     25.77 |     0.965 |
+| Ridge Regression (tuned)  |     35.41 |     0.935 |
+| Naive Seasonal Baseline   |     67.89 |     0.760 |
+
+### Final Model
+
+The **tuned Random Forest Regressor** was selected because it achieved the lowest RMSE on the chronological held-out test set.
+
+Hyperparameters:
+
+```text
+n_estimators = 150
+max_depth = 12
+min_samples_leaf = 1
+random_state = 42
+```
+
+Hyperparameter optimization used `RandomizedSearchCV` with `TimeSeriesSplit`.
+
+---
+
+## Key Findings
+
+### Recent sales history is the strongest predictor
+
+The model indicates that recent demand history is substantially more predictive than the other feature groups.
+
+The leading features include:
+
+| Feature                         | Importance |
+| ------------------------------- | ---------: |
+| `sales_roll_28`                 |      0.838 |
+| `sales_lag_7`                   |      0.045 |
+| `on_promo`                      |      0.041 |
+| `stockout_flag`                 |      0.032 |
+| `is_weekend`                    |      0.013 |
+| `category_Cold Weather Apparel` |      0.008 |
+| `week_of_year`                  |      0.003 |
+| `sales_roll_7`                  |      0.003 |
+
+This suggests that maintaining fresh recent sales history is critical to forecast accuracy.
+
+Promotions and stockouts provide additional predictive value, while weather and category characteristics refine the forecast.
+
+---
+
+## Business Recommendations
+
+### 1. Use the model for short-term planning
+
+The model can support per-store and per-category demand planning approximately **1–14 days ahead**.
+
+High-volume categories should be prioritized because forecast improvements can have the largest financial impact there.
+
+### 2. Incorporate promotions and weather into planning
+
+Promotion status and weather signals can help planners anticipate demand changes and prepare inventory for weather-sensitive categories.
+
+### 3. Establish model monitoring and retraining
+
+Because the model relies heavily on recent sales history, model performance should be monitored over time.
+
+A potential operational approach is:
+
+* Monitor RMSE and MAE
+* Track forecast errors over time
+* Retrain approximately monthly
+* Retrain sooner after major changes in product mix, promotions, or business strategy
+
+---
+
+## Limitations
+
+This project is a capstone demonstration and has several limitations.
+
+### Synthetic Data
+
+The analysis uses structured synthetic data rather than live POS data.
+
+The next step is to validate the complete pipeline using actual retail transaction data.
+
+### Cold Start
+
+New stores or products with limited historical sales require a separate strategy because the model depends heavily on recent demand history.
+
+### Forecast Horizon
+
+The current approach is primarily designed for short-to-medium-term forecasting. Longer horizons would require additional forecasting techniques.
+
+### Prediction Intervals
+
+The current model produces point forecasts. Future work could add prediction intervals using techniques such as quantile regression or conformal prediction.
+
+### Hierarchical Forecasting
+
+Future versions could evaluate store- and category-specific models while reconciling forecasts to chain-level totals.
+
+---
+
+## Future Enhancements
+
+Potential extensions include:
+
+* Validate against real POS data
+* Develop cold-start strategies
+* Extend forecast horizons
+* Add prediction intervals
+* Develop hierarchical forecasts
+* Incorporate local events
+* Incorporate competitor promotions
+* Incorporate macroeconomic demand indicators
+* Develop an automated model monitoring pipeline
+* Deploy the forecasting model through an interactive dashboard or API
+
+---
+
+## Repository Contents
+
+```text
+retail-demand-forecasting/
+│
+├── README.md
+│
+├── data/
+│   ├── train_clean.csv
+│   └── test_clean.csv
+│
+├── notebooks/
+│   ├── EDA.ipynb
+│   ├── modeling_prep.ipynb
+│   └── modeling.ipynb
+│
+├── outputs/
+││   └── Model_Metrics.csv
+│
+├── presentation/
+│   └── Capstone_Final_Presentation.pptx
+
+
+## How to Run the Project
+
+### 1. Clone the repository
+
+```bash
+git clone <repository-url>
+cd retail-demand-forecasting
+```
+
+### 2. Create a Python environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment according to your operating system.
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the notebooks
+
+Recommended order:
+
+```text
+1. retail_demand_eda.ipynb
+2. retail_demand_Pre-processing Work.ipynb
+3. modeling_prep.ipynb
+4. modeling.ipynb
+
+```
+
+The modeling notebook expects the cleaned training and test datasets produced by the preparation step.
+
+---
+
+## Technologies Used
+
+* Python
+* Pandas
+* NumPy
+* Matplotlib
+* Seaborn
+* Scikit-learn
+* Jupyter Notebook
+* Git/GitHub
+
+Key machine-learning techniques:
+
+* Feature engineering
+* Time-series validation
+* Ridge Regression
+* Random Forest Regression
+* Gradient Boosting
+* RandomizedSearchCV
+* TimeSeriesSplit
+* RMSE
+* MAE
+* R²
+* Feature importance analysis
+
+---
+
+## Project Deliverables
+
+The repository contains the primary analytical and presentation deliverables:
+
+* Exploratory Data Analysis
+* Modeling preparation
+* Model development and tuning
+* Model performance metrics
+* Final model selection
+* Feature importance analysis
+* Business recommendations
+* Capstone presentation
+
+The final presentation summarizes the business problem, methodology, model comparison, findings, recommendations, and future research opportunities.
+
+---
+
+## Conclusion
+
+This project demonstrates that a machine-learning approach can substantially outperform a simple seasonal forecasting heuristic for the modeled retail demand problem.
+
+The tuned Random Forest reduced test RMSE from **67.89 units for the naive baseline to 25.29 units**, while achieving an R² of approximately **0.967** on the held-out test period.
+
+The most important insight is that **recent sales history drives the majority of predictive power**, with promotions, stockouts, calendar effects, and weather providing additional information.
+
+The recommended next step is to validate the complete modeling pipeline against real POS data before production implementation.
