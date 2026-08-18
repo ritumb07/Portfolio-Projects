@@ -39,7 +39,7 @@ Capstone Project-Predicting & Explaining Customer Churn/
 │   └── generate_data.py            <- reproducible synthetic-data generator (see note below)
 ├── report_assets/                  <- chart images used in the written report
 ├── Model_Metrics.txt               <- final model spec, hyperparameters, and performance numbers
-
+└── outputs/                        <- model_coefficients_full.csv additional exported artifacts
 
 
 ## 3. Data
