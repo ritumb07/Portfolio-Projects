@@ -24,11 +24,15 @@ The project uses public complaint data from the Consumer Financial Protection Bu
 
 ## Dataset Requirements
 Place the CFPB complaint data file in a local folder and update the file path in the notebook before running the analysis.
+Refer "Data Dictionary.docx" for data fields and their descriptions.
 
 Expected input file:
 - `complaints.csv`
 
 If you are using a different filename or folder, update the notebook’s `file_path` variable accordingly.
+
+## output
+Dashboard - CFPB_Executive_Dashboard_Experian.png
 
 ## Dependencies
 Install the required Python packages before running the notebook:
