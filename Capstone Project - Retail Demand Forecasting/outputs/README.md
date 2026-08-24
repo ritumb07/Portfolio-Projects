@@ -1,4 +1,4 @@
-# Weather- and Holiday-Aware Retail Demand Forecasting
+# Project Title : Forecasting Daily Retail Demand from Weather, Holiday, and Calendar Signals
 
 **Capstone Three — Data Science Career Track**
 
