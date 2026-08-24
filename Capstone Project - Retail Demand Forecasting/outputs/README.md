@@ -12,7 +12,7 @@ Retailers routinely over- or under-stock because standard demand forecasts rely 
 - **Sales + holidays:** [Corporación Favorita Grocery Sales Forecasting (Kaggle)](https://www.kaggle.com/c/favorita-grocery-sales-forecasting) — `train.csv` (date, store, item/category, sales), `holidays_events.csv`, `stores.csv`.
 - **Weather:** [Open-Meteo Historical API](https://open-meteo.com/) or [NOAA CDO](https://www.ncdc.noaa.gov/cdo-web/), joined on date.
 
-> The notebooks currently run end-to-end on a **synthetic dataset** that mimics the real schema and dynamics (weekly/annual seasonality, holiday spikes, weather sensitivity, stockouts). Swapping `load_sales()`, `load_weather()`, and `load_holidays()` for real file/API loaders leaves every downstream cell unchanged.
+> Please note, the notebooks currently run end-to-end on a **synthetic dataset** that mimics the real schema and dynamics (weekly/annual seasonality, holiday spikes, weather sensitivity, stockouts). Swapping `load_sales()`, `load_weather()`, and `load_holidays()` for real file/API loaders leaves every downstream cell unchanged.
 
 ## Project Structure
 
